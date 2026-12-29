@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>DocFlow: invoice checking demo</title>
+<meta name="description" content="DocFlow reads supplier invoices with AI, checks the AI’s work and points out problems to a person. Try it on a sample invoice.">
+<meta property="og:title" content="DocFlow: checks invoices for mistakes before anyone approves them">
+<meta property="og:description" content="DocFlow reads supplier invoices with AI, checks the AI’s work and points out problems to a person. Try it on a sample invoice.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prabal-goyal.github.io/docflow/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232438e0'/%3E%3Cpath d='M9 6h14v20H9z' fill='%23fff'/%3E%3Cpath d='M12 16l3 3 6-7' fill='none' stroke='%23c80d3d' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1038);--ink:light-dark(#151c6b,#f1f2ff);--hero:light-dark(#2438e0,#1c2a9c);--pink:light-dark(#ffb3d1,#5c1f48);--soft:light-dark(#eef0ff,#1a2160);--line:light-dark(#bfc5f5,#3f4aa8);--red:light-dark(#c80d3d,#ff8fab);--key:light-dark(#2438e0,#ffb3d1);--edge:light-dark(#121d85,#b8628a);--kt:light-dark(#fff,#151c6b);--focus:light-dark(#c80d3d,#ffd84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Geist,Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,60px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,5.9vw,68px);line-height:1.04;font-weight:550;letter-spacing:-.045em;max-width:17.5em;text-wrap:balance}h1 u{text-decoration:underline wavy #ffb3d1 .055em;text-underline-offset:.13em;text-decoration-skip-ink:none}
+h2{font-size:clamp(30px,4vw,46px);line-height:1.08;font-weight:550;letter-spacing:-.04em;text-wrap:balance}h3{font-size:25px;line-height:1.2;font-weight:600;letter-spacing:-.025em}
+a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.hero{background:var(--hero);color:#fff;--focus:#ffd84a}.limits{background:var(--pink)}
+.key{min-height:48px;padding:9px 18px;border:0;border-radius:10px;background:var(--key);color:var(--kt);font-weight:600;letter-spacing:-.01em;box-shadow:0 6px 0 var(--edge);margin-bottom:6px;transition:transform .09s,box-shadow .09s,background .15s}
+.key:hover{transform:translateY(2px);box-shadow:0 4px 0 var(--edge)}.key:active,.key[aria-pressed=true]{transform:translateY(5px);box-shadow:0 1px 0 var(--edge)}
+.key.alt{--key:light-dark(#fff,#0c1038);--kt:var(--ink);--edge:var(--line);outline-color:var(--focus)}
+#all{--key:var(--soft)}.show .key.alt[aria-pressed=true]{--key:#ffd84a;--kt:#151c6b;--edge:#b08a00}
+html{scroll-behavior:smooth}.steps>li,#how{scroll-margin-top:20px}.steps h3:focus{outline:0}
+summary{list-style:none;display:flex;align-items:center;gap:10px}summary::-webkit-details-marker{display:none}
+summary::before{content:"";flex:none;width:9px;height:9px;margin:0 3px;border:solid;border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);transition:transform .32s cubic-bezier(.3,.7,.2,1)}
+[data-on="1"]>summary::before{transform:translateY(-2px) rotate(45deg)}
+.hero .key{--key:#fff;--kt:#151c6b;--edge:#0f1a80}.hero .key[aria-pressed=true]{--key:#ffb3d1;--edge:#d0608f}
+.res .key{--key:#c80d3d;--kt:#fff;--edge:#7d0423;margin-top:16px}.brand{font-weight:650;letter-spacing:-.035em;font-size:22px;margin-bottom:24px}
+.lead{max-width:56ch;margin:22px 0 32px;font-size:clamp(18px,1.7vw,21px);line-height:1.5;letter-spacing:-.012em}
+.try{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}.try b{width:100%}
+
+.desk{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:30px;align-items:start}
+.paper{color-scheme:light;background:#fff;color:#16161c;font:16px/1.4 Arial,Helvetica,sans-serif;padding:24px;box-shadow:8px 8px 0 #ffb3d1,16px 16px 0 #ffd84a;margin:0 16px 16px 0;position:relative;overflow:clip;overflow-clip-margin:20px}
+.paper .sup{font-weight:700;font-size:22px;margin-bottom:12px}
+.paper input{font:inherit;color:inherit;width:100%;min-height:40px;border:0;border-bottom:1.5px dashed #9a98c9;background:none;padding:3px 5px;border-radius:0}.paper input:hover{background:#f3f2ff}.paper .n{text-align:right}
+.paper input.bad{background:#ffdbe4;border-bottom:2px solid #cc0f3c;font-weight:700}
+.kv{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 8px;align-items:center}
+.row{display:grid;grid-template-columns:minmax(0,1.7fr) .5fr 1fr 1fr;gap:8px;align-items:center;padding:4px 0}.h{font-size:14px;border-bottom:1px solid #888;margin-top:16px}
+.sum{grid-template-columns:1fr 120px;margin:8px 0 0 auto;max-width:240px}
+.foot{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:10px}.foot .sum{margin:0 0 0 auto;width:240px}
+.stamp{color:#c80d3d;border:4px double;border-radius:8px;padding:6px 12px;font:750 21px/1.1 Geist,Arial,sans-serif;transform:rotate(-8deg);margin-left:4px}.stamp.ok{color:#2438e0}
+.scan .stamp{visibility:hidden}.beam{display:none}.scan .beam{display:block;position:absolute;left:0;right:0;top:0;height:100%;border-bottom:4px solid #2438e0;background:linear-gradient(transparent 70%,#2438e044);animation:beam .75s linear both;pointer-events:none}
+.thump{animation:thump .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes beam{from{transform:translateY(-100%)}to{transform:none}}@keyframes thump{from{transform:rotate(-8deg) scale(1.9);opacity:0}}@keyframes pop{from{transform:translateY(8px);opacity:0}}
+.new{animation:pop .25s ease-out}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+.res{background:var(--bg);color:var(--ink);--focus:light-dark(#c80d3d,#ffd84a);border-radius:12px;padding:22px}.res h2{font-size:29px}.res,.show{font-variant-numeric:tabular-nums}
+.corr{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;margin:2px 0 8px;font-weight:550;letter-spacing:-.045em;line-height:1.1}.corr s{font-size:25px;color:var(--red);text-decoration-thickness:2px}.corr span{font-size:clamp(40px,4.6vw,54px)}.res.no h2{color:var(--red)}.res>p{margin-top:10px}
+.it+.it{border-top:1px solid var(--line);padding-top:14px}.it{margin-top:14px}.it b{display:block;font-size:19px;font-weight:600;letter-spacing:-.015em}
+details{margin-top:18px;border-top:1.5px solid var(--line)}summary{min-height:46px;padding:11px 0;font-weight:650;cursor:pointer}
+pre{margin:0 0 12px;padding:13px;background:light-dark(#151c6b,#060825);color:#fff;border-radius:4px;font:14px/1.5 "Geist Mono",ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.small{font-size:15px;max-width:66ch}
+.steps{list-style:none;margin:10px 0 0;padding:0}.steps>li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 44px;padding:34px 0;border-bottom:1px solid var(--line)}
+.steps h3 span{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:19px;margin-right:12px}
+.steps li>div>p{margin-top:10px;max-width:50ch}
+.show{background:var(--soft);border-radius:12px;padding:20px;align-self:start;display:grid;gap:9px}.show div{display:flex;justify-content:space-between;gap:14px}.show .r{color:var(--red);font-weight:700}
+.show q{font-weight:650}.show .acts{justify-content:flex-start;flex-wrap:wrap;gap:8px 10px;margin-top:6px}.hint{font-size:15px}
+.show .slip{color-scheme:light;display:block;background:#fff;color:#16161c;font:16px/1.7 Arial,sans-serif;padding:12px 14px;border-radius:3px}.slip mark{background:#ffd84a;color:inherit;padding:3px 4px}
+.msg{background:var(--bg);border-radius:12px 12px 12px 2px;padding:9px 13px;display:block!important;width:fit-content;max-width:92%}.msg b{display:block;font-size:15px}.msg.me{margin-left:auto;border-radius:12px 12px 2px 12px;background:var(--pink)}.big{font-size:25px;line-height:1.2;font-weight:600;letter-spacing:-.03em}
+.steps details{grid-column:1/-1;margin-top:4px;border:0}.steps summary{width:fit-content;padding-right:10px;text-decoration:underline;text-underline-offset:4px}
+.tech{background:var(--soft);border-radius:12px;padding:6px 20px}.tech dl{margin:0;display:grid;grid-template-columns:minmax(0,210px) minmax(0,1fr)}.tech dt,.tech dd{margin:0;padding:12px 14px 12px 0;border-bottom:1px solid var(--line);font-size:16px}.tech dt{font-weight:700}.tech dt:last-of-type,.tech dd:last-of-type{border:0}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:14px}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:24px 0}.facts p{margin-top:8px}
+.links{display:flex;flex-wrap:wrap;gap:4px 28px;margin-top:12px;font-weight:650}.links a{padding:10px 0}
+@media(max-width:800px){.desk,.steps>li{grid-template-columns:minmax(0,1fr);gap:20px}.facts{grid-template-columns:minmax(0,1fr);gap:18px}}
+@media(max-width:520px){.paper{padding:18px 14px}.h{display:none}.row{grid-template-columns:.5fr 1fr 1fr}.row>:first-child{grid-column:1/-1}.tech dl{grid-template-columns:minmax(0,1fr)}.tech dt{border:0;padding-bottom:0}.tech dd{padding-top:2px}}
+</style></head><body>
+<header class="band hero"><div class="in"><p class="brand">DocFlow</p>
+<h1>DocFlow checks invoices for <u>mistakes</u> before anyone approves them</h1>
+<p class="lead">Companies receive invoices as PDFs, and someone has to read and check each one. DocFlow uses AI to read them, then checks the AI’s work and points out problems to a person.</p>
+<div class="try" id="try"><b>Pick a mistake to put in this invoice:</b></div>
+<div class="desk"><section class="paper" id="paper" aria-label="Sample invoice"></section><section class="res" id="res" aria-live="polite"></section></div>
+<p class="small" style="margin-top:24px">You can also type over any value. This is an invented invoice, and this page imitates the AI reading so you can try it instantly.</p><button class="key" id="go" style="margin-top:22px">See what happens next</button>
+</div></header>
+<main><section class="band" id="how"><div class="in"><div class="top"><h2>Follow one invoice through DocFlow</h2><button class="key alt" id="all" aria-expanded="false">Open all technical details</button></div>
+<p style="margin-top:10px;max-width:60ch">This is the invoice above, with the wrong amount for the valve packing. Press the buttons to play each part yourself.</p><ol class="steps" id="steps"></ol></div></section>
+<section class="band limits"><div class="in"><h2>What it can’t do</h2><div class="facts"><div><h3>Read very long files</h3><p>It accepts PDFs of up to 20 pages. A 100-page file is turned away with a clear reason. Longer invoices also take more time and cost more to read.</p></div><div><h3>Catch every mistake</h3><p>It checks sums, missing details, dates and codes. It can’t tell whether the goods arrived or the price was agreed.</p></div><div><h3>Replace people</h3><p>AI can misread a page, especially a poor scan. That is why two people still approve every invoice.</p></div></div>
+<details><summary>Technical details</summary><div class="tech"><dl><dt>Page limit</dt><dd>The worker counts pages before calling the AI, so a rejected file has no AI cost. It is marked <code>extraction_failed</code> with the reason “The PDF has 100 pages; the limit is 20”.</dd><dt>File size</dt><dd>Up to 10 MB. Larger uploads get <code>413</code>.</dd><dt>Why a limit?</dt><dd>AI cost grows with the amount of text read and written. A limit keeps the cost and time of each job bounded.</dd><dt>Supporting longer files</dt><dd>The limit is a setting, but raising it is not enough. Long invoices would need to be read in parts, joined together, and then checked as a whole. This is not built yet.</dd></dl></div></details></div></section>
+<footer class="band"><div class="in"><h2>See the real thing</h2><div class="links"><a href="https://github.com/prabal-goyal/docflow">Source code</a><a href="https://35-154-192-199.sslip.io/docs">Live API</a><a href="https://github.com/prabal-goyal/docflow/tree/main/docs/decisions">Design decisions</a></div></div></footer></main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const good={buyer:'Gulf Drilling Services LLP',date:'October 3, 2026',d0:'Gate valve',q0:'3',p0:'2,140.00',a0:'6,420.00',d1:'Valve packing set',q1:'5',p1:'96.40',a1:'482.00',sub:'6,902.00',total:'6,902.00'};
+const picks=[['Wrong amount',{a1:'528.00',sub:'6,948.00',total:'6,948.00'}],['Missing buyer',{buyer:''}],['Date in the future',{date:'October 3, '+(new Date().getFullYear()+1)}],['AI invents a number',{},1],['No mistake',{}]];
+let S={v:{...good,...picks[0][1]},ai:0,p:0};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,moving=new WeakMap(),ease='cubic-bezier(.3,.7,.2,1)';
+/* Runs change(), then glides el from its old height to its new one. Safe to interrupt. */
+function glide(el,change,after){const from=el.offsetHeight;moving.get(el)?.cancel();change();const to=el.offsetHeight;
+ if(still||from===to){moving.delete(el);el.style.overflow='';after?.();return}
+ el.style.overflow='clip';const a=el.animate({height:[from+'px',to+'px']},{duration:Math.min(480,260+Math.abs(to-from)*.5),easing:ease});moving.set(el,a);
+ a.onfinish=()=>{moving.delete(el);el.style.overflow='';after?.()}}
+const isOpen=d=>d.dataset.on==='1';
+function fold(d,open){if(isOpen(d)===open)return;d.dataset.on=open?1:0;
+ const body=[...d.children].slice(1);
+ if(still){d.open=open;return}
+ if(open){glide(d,()=>d.open=true);body.forEach(b=>b.animate({opacity:[0,1]},{duration:380,easing:'ease-out'}));return}
+ const from=d.offsetHeight;moving.get(d)?.cancel();d.open=false;const to=d.offsetHeight;d.open=true;d.style.overflow='clip';
+ const a=d.animate({height:[from+'px',to+'px']},{duration:Math.min(420,240+(from-to)*.4),easing:ease});moving.set(d,a);
+ a.onfinish=()=>{moving.delete(d);d.open=false;d.style.overflow=''}}
+function goTo(el,focus){el.scrollIntoView({behavior:still?'auto':'smooth',block:'start'});focus?.focus({preventScroll:true})}
+const names={buyer:'Buyer',date:'Date',sub:'Subtotal',total:'Total'},part={d:'Item',q:'Quantity',p:'Price each',a:'Amount'},nm=k=>names[k]||`${part[k[0]]}, line ${+k[1]+1}`;
+const path=k=>({buyer:'buyer_name',date:'invoice_date',sub:'subtotal',total:'total'}[k]||`line_items[${k[1]}].${{d:'description',q:'quantity',p:'unit_price',a:'amount'}[k[0]]}`);
+const num=s=>{const t=s.replace(/[,\s£]/g,'');return t?(/^\d*\.?\d+$/.test(t)?+t:NaN):null},c=n=>Math.round(n*100),fx=n=>n.toFixed(2),gbp=n=>'£'+n.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}),ok=n=>n!==null&&!Number.isNaN(n);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+function day(s){let m=s.trim().match(/^([a-z]{3})[a-z]* (\d{1,2}),? (\d{4})$/i),a;if(m)a=[+m[3],'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[1].toLowerCase())/3,+m[2]];else if(m=s.trim().match(/^(\d{4})-(\d\d)-(\d\d)$/))a=[+m[1],m[2]-1,+m[3]];if(!a)return null;const d=new Date(...a);return d.getMonth()===a[1]&&d.getDate()===a[2]?d:null}
+/* t: headline, w: plain reason, code + m: the flag as src/docflow/checks.py words it */
+function check(){const v=S.v,F=[],add=(k,t,w,code,m,fix)=>F.push({k,t,w,code,m,fix});
+ if(!v.buyer.trim())add('buyer','The buyer’s name is missing','Nobody can tell who this invoice is for.','missing_required','buyer_name is missing');
+ if(!v.date.trim())add('date','The date is missing','Every invoice needs a date.','missing_required','invoice_date is missing');
+ if(!v.total.trim())add('total','The total is missing','Nobody can tell how much to pay.','missing_required','total is missing');
+ if(S.ai)add('total','The AI’s total is not on the invoice','The AI said £8,902.00, but those words appear nowhere on the page. AI can sound sure and still be wrong, so DocFlow looks for its source every time.','not_grounded','The quoted text was not found in the PDF');
+ if(v.date.trim()){const d=day(v.date);if(!d)add('date','This is not a real date','DocFlow could not match it to a day in the calendar.','invalid_format',`'${v.date}' is not a valid date`);else if(d>new Date())add('date','The date has not happened yet','An invoice dated in the future is probably a typing mistake.','invalid_format',`${iso(d)} is in the future`)}
+ for(const k in v)if(/^([qpa]\d|sub|total)$/.test(k)&&Number.isNaN(num(v[k])))add(k,`${nm(k)} is not a number`,'DocFlow cannot check the sums without it.','unparseable_number',`'${v[k]}' is not a number`);
+ const had=new Set(F.map(f=>f.k));let L=0;
+ for(const i of [0,1]){const q=num(v['q'+i]),p=num(v['p'+i]),a=num(v['a'+i]);if(!ok(a)){L=null;break}L+=c(a);if(ok(q)&&ok(p)&&Math.abs(c(q*p)-c(a))>1){const d=a-q*p;add('a'+i,`${q} × ${gbp(p)} is ${gbp(q*p)}, not ${gbp(a)}`,`The buyer would pay ${gbp(Math.abs(d))} too ${d>0?'much':'little'}.`,'arithmetic_mismatch',`${q} x ${fx(p)} = ${fx(q*p)}, but the invoice says ${fx(a)}`,[gbp(a),gbp(q*p)])}}
+ const s=num(v.sub),t=num(v.total);
+ if(L!==null&&ok(s)&&Math.abs(L-c(s))>1)add('sub',`The lines add up to ${gbp(L/100)}, not ${gbp(s)}`,'The subtotal does not match the items above it.','arithmetic_mismatch',`Line items add up to ${fx(L/100)}, but the subtotal is ${fx(s)}`,[gbp(s),gbp(L/100)]);
+ if(ok(s)&&ok(t)&&!had.has('total')&&Math.abs(c(s)-c(t))>1)add('total','The total does not match the subtotal','There is no tax on this invoice, so the two should be equal.','arithmetic_mismatch',`Subtotal ${fx(s)} + tax 0.00 = ${fx(s)}, but the total is ${fx(t)}`);
+ return F}
+const inp=k=>`<input id="f-${k}" data-k="${k}" aria-label="${nm(k)}" autocomplete="off" spellcheck="false"${/^[qpa]\d|sub|total/.test(k)?' class="n"':''}>`;
+$('paper').innerHTML=`<div class="sup">Northsea Valve Co. Ltd</div><div class="kv"><span>Bill to</span>${inp('buyer')}<span>Date</span>${inp('date')}</div><div class="row h"><span>Item</span><span class="n">Qty</span><span class="n">Price each</span><span class="n">Amount</span></div>${[0,1].map(i=>`<div class="row">${['d','q','p','a'].map(x=>inp(x+i)).join('')}</div>`).join('')}<div class="foot"><div class="stamp" id="stamp"></div><div class="kv sum"><span>Subtotal</span>${inp('sub')}<b>Total £</b>${inp('total')}</div></div><div class="beam"></div>`;
+$('try').insertAdjacentHTML('beforeend',picks.map((p,i)=>`<button class="key" data-p="${i}">${p[0]}</button>`).join(''));
+function draw(fill){const F=check();
+ for(const e of $('paper').querySelectorAll('input')){if(fill)e.value=S.v[e.dataset.k];const b=F.some(f=>f.k===e.dataset.k);e.classList.toggle('bad',b);e.setAttribute('aria-invalid',b)}
+ document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p===S.p));
+ $('stamp').textContent=F.length?'Needs a look':'Checks passed';$('stamp').className='stamp'+(F.length?'':' ok');
+ const open=$('res').querySelector('details')?.dataset.on==='1';
+ $('res').className='res '+(F.length?'no':'');
+ $('res').innerHTML=(F.length?`<h2>${F.length===1?'Mistake caught':F.length+' mistakes caught'}</h2>${F.map(f=>`<div class="it">${f.fix?`<div class="corr" aria-hidden="true"><s>${f.fix[0]}</s><span>${f.fix[1]}</span></div>`:''}<b>${esc(f.t)}</b>${esc(f.w)}</div>`).join('')}<p>A person now has to look at it before it can be approved.</p><button class="key" data-fix>Fix the invoice</button>`:'<h2>No mistakes found</h2><p>The sums add up, the required details are there, and the AI’s words were found on the page.</p><p>Two people still have to approve it.</p>')+`<details${open?' open data-on="1"':''}><summary>Technical details</summary><p class="small" style="margin-bottom:10px">${F.length?'DocFlow saves each mistake as a “flag”: which field, what kind of problem, and why. This is the data the API returns:':'When every check passes, the API returns an empty list of flags:'}</p><pre>${esc(JSON.stringify({flags:F.map(f=>({field:path(f.k),code:f.code,message:f.m}))},null,2))}</pre></details>`}
+const steps=[
+['The invoice arrives','Someone sends the PDF. DocFlow saves it and confirms straight away, so nobody waits while it is read.',
+ [['Upload','<code>POST /submissions</code> on a FastAPI server. It replies <code>202 Accepted</code>, meaning “saved, still working on it”.'],['Storage','The PDF goes to S3 (file storage). Its record goes to Postgres (the database).'],['Background work','A Redis queue holds a to-do list, and a separate Celery worker takes jobs from it.'],['If the same file is sent twice','With an <code>Idempotency-Key</code>, a repeated upload returns the first result and does not create a duplicate.']]],
+['AI reads it','The AI picks out the names, dates and amounts. For each one, it must also show the exact words it read, like pointing at the page.',
+ [['Model','OpenAI <code>gpt-6-luna</code>, with a fixed answer format (structured output), so the reply always has the same fields.'],['Each field','Has a <code>value</code> and a <code>source_quote</code>. The model is told to copy mistakes, never correct them.'],['If the worker crashes','Its claim on the job expires, so another worker can take over.'],['If OpenAI is busy','The job is tried again later. Every call’s cost and time is recorded.']]],
+['DocFlow checks the AI','Ordinary code, not AI, now does the checking. Are the AI’s words really on the page? Do the sums add up? Are the dates and codes valid?',
+ [['Why not ask the AI?','AI can repeat its own mistake. These checks are fixed rules, so the same invoice always gets the same answer.'],['Source check','Each <code>source_quote</code> is searched for in the PDF’s text. If it is absent, the field is flagged <code>not_grounded</code>.'],['Sums and formats','Uses exact decimal arithmetic, plus checks on dates, currencies and customs (HS) codes.'],['If the PDF is a scan','There is no text to search, so the invoice is flagged <code>grounding_unverifiable</code> and a person knows to read it.']]],
+['Two people approve it','The first person sees the mistake and asks the sender about it. Once it is sorted out, a second person makes the final decision.',
+ [['Roles','Submitter, reviewer and approver are separate, and nobody can review their own invoice.'],['After a correction','All the checks run again. Approving with a flag still open needs a written comment.'],['If two people decide at once','The database locks the invoice. The second person gets <code>409 Conflict</code>: it has already moved on.'],['History','Every action is recorded. A database rule (a Postgres trigger) blocks edits to past entries.']]],
+['The company is notified','DocFlow sends an automatic message saying the invoice is approved, so their own software can carry on.',
+ [['Message','A webhook, which is an automatic web request: <code>submission.approved</code>. It holds the ID and status, never invoice amounts.'],['Signature','HMAC-SHA256 with a shared secret. The receiver can confirm who sent it and that nothing was changed.'],['If their system is down','DocFlow tries 6 times over about 15 hours. An admin can resend it after that.'],['If saving fails','The message is saved in the same database transaction as the approval (an outbox), so both are saved or neither is.']]]];
+$('steps').innerHTML=steps.map(([t,p,d],i)=>`<li id="step${i}"><div><h3 tabindex="-1"><span>${i+1}</span>${t}</h3><p>${p}</p></div><div class="show" id="show${i}" aria-live="polite"></div><details><summary>How this is built</summary><div class="tech"><dl>${d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></details></li>`).join('');
+const fresh=()=>({sent:0,sel:2,ran:0,turn:0,nag:0,off:0,told:0});let P=fresh();
+const key=(a,l,alt)=>`<button class="key${alt?' alt':''}" data-act="${a}">${l}</button>`,acts=(...k)=>`<div class="acts">${k.join('')}</div>`,msg=(w,s,me)=>`<div class="msg${me?' me':''}"><b>${w}</b>${s}</div>`;
+const read=[['Buyer','Gulf Drilling Services LLP'],['Date','October 3, 2026'],['Valve packing amount','528.00']];
+const tests=['The required details are there','The AI’s words are on the page','The dates and codes are valid'];
+const waits=['1 minute','5 minutes','30 minutes','2 hours','12 hours'];
+const panels=[
+()=>P.sent?`<span class="big new">Got it. We’re reading your invoice.</span><span>northsea-invoice.pdf is saved.</span>${acts(key('next0','Next step'),key('unsend','Start again',1))}`:`<span class="big">northsea-invoice.pdf</span><span>Ready to send.</span>${acts(key('send','Send the invoice'))}`,
+()=>`<span class="hint">Pick a value to see where the AI read it.</span><div class="acts">${read.map(([n],i)=>`<button class="key alt" data-act="sel${i}" aria-pressed="${P.sel===i}">${n}</button>`).join('')}</div><div class="slip">${[`Bill to: ${mk(0)}`,`Date: ${mk(1)}`,`Valve packing set, 5 at 96.40: ${mk(2)}`].join('<br>')}</div>${acts(key('next1','Next step'))}`,
+()=>tests.map((x,i)=>`<div><span>${x}</span><b>${P.ran>i?'Yes':'Waiting'}</b></div>`).join('')+(P.ran>3?`<div class="r new"><span>5 × £96.40 is £482.00, but the invoice says £528.00</span><span>No</span></div>`:'<div><span>The sums add up</span><b>Waiting</b></div>')+acts(P.ran>3?key('next2','Next step')+key('unrun','Start again',1):P.ran?'<span>Checking…</span>':key('run','Run the checks')),
+()=>['',msg('You, the reviewer','Should this be £482.00?',1),msg('Sender','Yes, sorry. It should be £482.00.')].slice(1,P.turn>0?3:1).join('')+(P.turn>1?msg('You, the reviewer','Totals corrected. Approved.',1):'')+(P.turn>2?msg('You, the approver','Final approval given.',1):'')
+ +(P.nag?`<p class="r new">Not yet. The mistake is still there, so DocFlow asks for a written comment before you can approve.</p>`:'')
+ +(P.turn===0?`<b>You are the reviewer. The valve packing amount looks wrong.</b>${acts(key('ask','Ask the sender'),key('nag','Approve anyway',1))}`:P.turn===1?acts(key('fixok','Correct the totals and approve')):P.turn===2?`<b>Now you are the second person.</b>${acts(key('final','Give final approval'))}`:acts(key('next3','Next step'),key('redo','Start again',1))),
+()=>(P.told===0?`<span class="big">Their system is ${P.off?'switched off':'on'}</span>${acts(key('tell','Send the message'),key('off',P.off?'Switch it on':'Switch it off',1))}`:P.told===1?`<span class="big new">Delivered: invoice approved</span><span>It is signed, so they know it is genuine.</span>${acts(key('untell','Start again',1))}`:`<span class="big new">No answer. DocFlow will keep trying.</span><span>It waits longer each time: ${waits.join(', ')}.</span>${acts(key('on','Switch their system on'))}`)];
+function mk(i){return P.sel===i?`<mark>${read[i][1]}</mark>`:read[i][1]}
+const show=i=>{const e=$('show'+i),had=e.contains(document.activeElement),a=document.activeElement?.dataset?.act;glide(e,()=>{e.innerHTML=panels[i]()});if(had)(e.querySelector(`[data-act="${a}"]`)||e.querySelector('button'))?.focus({preventScroll:true})};
+let tick;
+function run(){clearInterval(tick);if(still){P.ran=4;return show(2)}P.ran=1;show(2);tick=setInterval(()=>{P.ran++;show(2);if(P.ran>3)clearInterval(tick)},420)}
+const does={send:[0,()=>P.sent=1],unsend:[0,()=>P.sent=0],unrun:[2,()=>P.ran=0],nag:[3,()=>P.nag=1],ask:[3,()=>{P.nag=0;P.turn=1}],fixok:[3,()=>P.turn=2],final:[3,()=>P.turn=3],redo:[3,()=>P.turn=0],off:[4,()=>P.off=1-P.off],tell:[4,()=>P.told=P.off?2:1],untell:[4,()=>P.told=0],on:[4,()=>{P.off=0;P.told=1}]};
+$('steps').addEventListener('click',e=>{const a=e.target.closest('[data-act]')?.dataset.act;if(!a)return;if(a==='run')return run();if(a.startsWith('next')){const s=$('step'+(+a[4]+1));return goTo(s,s.querySelector('h3'))}if(a.startsWith('sel')){P.sel=+a[3];return show(1)}const [i,f]=does[a];f();show(i)});
+const all=()=>panels.forEach((_,i)=>show(i));all();
+const ds=[...$('steps').querySelectorAll('details')],sync=()=>{const a=ds.every(isOpen);$('all').textContent=(a?'Close':'Open')+' all technical details';$('all').setAttribute('aria-expanded',a)};
+document.addEventListener('click',e=>{const s=e.target.closest('summary');if(!s)return;e.preventDefault();fold(s.parentElement,!isOpen(s.parentElement));sync()});
+$('all').addEventListener('click',()=>{const o=!ds.every(isOpen);ds.forEach(d=>fold(d,o));sync()});
+$('go').addEventListener('click',()=>goTo($('how'),$('step0').querySelector('h3')));
+$('paper').addEventListener('input',e=>{const k=e.target.dataset.k;S.v[k]=e.target.value;if(k==='total')S.ai=0;S.p=-1;clearTimeout(timer);$('paper').classList.remove('scan');draw()});
+let timer;
+function pick(i){const p=picks[i];S={v:{...good,...p[1]},ai:p[2]||0,p:i};clearTimeout(timer);const paper=$('paper');
+ const done=()=>{paper.classList.remove('scan');glide($('res'),()=>draw(1));if(!still){$('stamp').classList.add('thump')}};
+ if(still)return done();
+ glide($('res'),()=>{draw(1);$('res').className='res';$('res').innerHTML='<h2>Checking…</h2><p>Reading the invoice and testing each value.</p>'});for(const e of paper.querySelectorAll('.bad'))e.classList.remove('bad');
+ 
+ paper.classList.remove('scan');void paper.offsetWidth;paper.classList.add('scan');timer=setTimeout(done,750)}
+$('try').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)pick(+b.dataset.p)});
+$('res').addEventListener('click',e=>{if(e.target.closest('[data-fix]')){pick(4);document.querySelector('[data-p="4"]').focus({preventScroll:true})}});
+draw(1);
+}
+</script></body></html>

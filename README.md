@@ -5,6 +5,9 @@ invoice PDF, extracts its fields with an LLM, checks every value against the doc
 arithmetic and format rules, routes it through staged human approval, and notifies the customer's
 system with signed webhooks.
 
+**[Try the interactive demo](https://prabal-goyal.github.io/docflow/)**: put a mistake in an invoice and follow it through the system. It
+runs in the browser as a simulation, with no login.
+
 **Live:** [API docs (Swagger UI)](https://35-154-192-199.sslip.io/docs) ·
 [Integration guide](docs/integration-guide.md) · [Deployment guide](docs/deployment-guide.md) ·
 [Runbook](docs/runbook.md) · [Eval results](evals/results.md) · [Design decisions](docs/decisions/)
@@ -12,7 +15,7 @@ system with signed webhooks.
 | | |
 |---|---|
 | **Verified extraction** | Every field comes with the exact quote it was read from, and the quote is checked against the PDF's text. Totals, line amounts, HS codes, currencies and dates are checked in code, not by the model |
-| **Measured** | Held-out eval on synthetic invoices: 100% field accuracy and 100% of planted problems caught, at about $0.0007 per invoice and 10 s median. The cheapest model matched ones 7-16x more expensive |
+| **Evaluated** | A repeatable eval on synthetic invoices with planted mistakes compares models on accuracy, cost and speed, with every miss written up. Results and what they do not prove: [evals/results.md](evals/results.md) |
 | **Human review** | Two approval stages with separation of duties, field-level queries back to the submitter, and an append-only audit log enforced by a Postgres trigger |
 | **Integration** | Transactional outbox, HMAC-signed webhooks with retries over about 15 hours, SSRF and DNS-rebinding protection, KMS-encrypted signing secrets |
 | **AI agents (MCP)** | An MCP server lets Claude Code or other agents list, read, query and upload invoices through the same authenticated API, so every agent action passes the role checks and lands in the audit log. Uploads are confined to one folder; approve/reject is off unless enabled |
@@ -45,9 +48,14 @@ flowchart LR
 
 ## Known limitations
 
-- Evaluated on 30 synthetic invoices, not customer data; the set is too easy to separate the models
-  (details in [evals/results.md](evals/results.md)).
-- API only; the demo is the Swagger UI.
+- Evaluated on 30 short synthetic invoices, not customer data. Real documents, especially poor scans,
+  will be harder (details in [evals/results.md](evals/results.md)).
+- PDFs are limited to 20 pages and 10 MB. A longer file is rejected before any AI call. Cost and time
+  grow with length; long invoices would need to be read in parts, which is not built.
+- The checks cover missing fields, source quotes, arithmetic and formats. They cannot tell whether
+  goods arrived or a price was agreed.
+- No UI for the live system yet: the interactive demo is a simulation, and the live system is used
+  through its API.
 - One EC2 instance runs the whole stack; the upgrade path (ECS, RDS, alarms) is in
   [decision 0007](docs/decisions/0007-aws-deployment.md).
 
@@ -171,7 +179,7 @@ See [docs/decisions/0003-llm-extraction.md](docs/decisions/0003-llm-extraction.m
 a stack on which `scripts/smoke_test.sh` has run:
 
 ```bash
-uv run python scripts/live_test.py   # calls OpenAI: costs real money (fractions of a cent per invoice on gpt-6-luna)
+uv run python scripts/live_test.py   # calls OpenAI: costs real money (the amount depends on the model and page count)
 ```
 
 ## Review workflow
@@ -244,10 +252,10 @@ Security model, prompt-injection handling and limitations:
 ## Evaluation
 
 30 synthetic invoices (20 dev / 10 held-out test, 5 scanned, 13 with planted problems) across four
-OpenAI configs, two repeats each. On the held-out set, the default `gpt-6-luna` reached 100% field
-accuracy and caught 100% of planted problems at about $0.0007 per invoice and ~10 s median latency,
-matching models 7-16x more expensive. Results, every miss, and the limitations (the dataset is too
-easy to separate the models): [evals/results.md](evals/results.md).
+OpenAI configs, two repeats each. The default, `gpt-6-luna`, was the cheapest model tested and read
+fields and caught planted problems as well as the larger ones on the held-out set. The invoices are
+short and mostly clean, so this shows the pipeline works on well-formed documents, not how it will do
+on real ones. Numbers, every miss and the limitations: [evals/results.md](evals/results.md).
 
 ```bash
 uv run python -m evals.dataset                              # regenerate the dataset (deterministic)
